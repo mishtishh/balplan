@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>БалПлан — калькулятор навчальних балів</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="score-engine.js" defer></script>
+  <script src="plan-view.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Калькулятор навчальних балів</p>
+      <h1>БалПлан</h1>
+      <p>Дізнайтеся, скільки балів потрібно набрати, щоб досягти бажаної оцінки.</p>
+    </header>
+
+    <form id="plan-form" novalidate>
+      <h2>Роботи з дисципліни</h2>
+      <p class="hint" id="earned-hint">Якщо роботу ще не оцінено, залиште поле «Отримано» порожнім. Нуль — це оцінка.</p>
+      <p id="list-error" class="error" hidden></p>
+      <div id="works"></div>
+      <button id="add-work" class="secondary" type="button">+ Додати роботу</button>
+
+      <div class="target">
+        <label for="target">Ціль, балів</label>
+        <input id="target" type="text" inputmode="numeric" autocomplete="off" aria-describedby="target-hint target-error">
+        <small id="target-hint" class="hint">Від 0 до суми максимумів усіх робіт.</small>
+        <small id="target-error" class="error" hidden></small>
+      </div>
+      <button type="submit">Розрахувати</button>
+      <p id="form-summary" class="visually-hidden" role="status"></p>
+    </form>
+
+    <section id="result" class="result" aria-labelledby="result-heading" aria-live="polite" hidden>
+      <h2 id="result-heading">Результат</h2>
+      <p id="goal-status" class="status"></p>
+      <dl>
+        <div><dt>Отримано</dt><dd id="earned"></dd></div>
+        <div><dt>Резерв</dt><dd id="remaining"></dd></div>
+        <div><dt>Можливий максимум</dt><dd id="possible-max"></dd></div>
+        <div><dt>Потрібно до цілі</dt><dd id="needed"></dd></div>
+      </dl>
+      <p id="shortfall" hidden></p>
+    </section>
+  </main>
+
+  <template id="work-template">
+    <fieldset class="work">
+      <legend></legend>
+      <div class="work-fields">
+        <div>
+          <label>Максимум, балів</label>
+          <input data-field="maximum" type="text" inputmode="numeric" autocomplete="off">
+          <small class="error" hidden></small>
+        </div>
+        <div>
+          <label>Отримано, балів</label>
+          <input data-field="earned" type="text" inputmode="numeric" autocomplete="off">
+          <small class="error" hidden></small>
+        </div>
+        <button class="secondary remove" type="button">Видалити</button>
+      </div>
+    </fieldset>
+  </template>
+</body>
+</html>
