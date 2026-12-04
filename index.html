@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="score-engine.js" defer></script>
   <script src="plan-view.js" defer></script>
+  <script src="local-plan-store.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -17,6 +18,10 @@
       <h1>БалПлан</h1>
       <p>Дізнайтеся, скільки балів потрібно набрати, щоб досягти бажаної оцінки.</p>
     </header>
+
+    <p id="storage-warning" class="warning" role="status" hidden>
+      Не вдалося прочитати або зберегти чернетку. Розрахунок залишається доступним.
+    </p>
 
     <form id="plan-form" novalidate>
       <h2>Роботи з дисципліни</h2>

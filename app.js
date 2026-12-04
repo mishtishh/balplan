@@ -1,11 +1,15 @@
 class PlanController {
-  constructor(view, engine) {
+  constructor(view, engine, store) {
     this.view = view;
     this.engine = engine;
+    this.store = store;
     this.draft = { targetText: '', works: [] };
   }
 
   open() {
+    const loaded = this.store.load();
+    if (loaded.status === 'loaded') this.draft = loaded.draft;
+    if (loaded.status === 'error') this.view.showStorageWarning();
     this.view.renderForm(this.draft);
   }
 
@@ -13,6 +17,11 @@ class PlanController {
     this.draft = nextDraft;
     this.view.clearResult();
     this.view.clearErrors();
+    if (this.store.save(this.draft) === 'saved') {
+      this.view.clearStorageWarning();
+    } else {
+      this.view.showStorageWarning();
+    }
   }
 
   calculate() {
@@ -28,6 +37,6 @@ class PlanController {
 }
 
 const view = new PlanView(document);
-const controller = new PlanController(view, new ScoreEngine());
+const controller = new PlanController(view, new ScoreEngine(), new LocalPlanStore(window));
 view.bind(controller);
 controller.open();
