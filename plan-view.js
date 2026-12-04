@@ -7,6 +7,7 @@ class PlanView {
     this.addButton = document.querySelector('#add-work');
     this.target = document.querySelector('#target');
     this.result = document.querySelector('#result');
+    this.storageWarning = document.querySelector('#storage-warning');
     this.nextId = 1;
     this.numberFormat = new Intl.NumberFormat('uk-UA');
   }
@@ -114,6 +115,14 @@ class PlanView {
 
   clearResult() {
     this.result.hidden = true;
+  }
+
+  showStorageWarning() {
+    this.storageWarning.hidden = false;
+  }
+
+  clearStorageWarning() {
+    this.storageWarning.hidden = true;
   }
 
   showResult(result) {
