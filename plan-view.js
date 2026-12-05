@@ -149,5 +149,6 @@ class PlanView {
     shortfall.textContent = result.shortfall === null ? ''
       : `Навіть за можливого максимуму бракуватиме балів: ${this.numberFormat.format(result.shortfall)}.`;
     this.result.hidden = false;
+    this.result.scrollIntoView({ block: 'nearest' });
   }
 }
