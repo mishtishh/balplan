@@ -1,0 +1,72 @@
+name: BalPlan CI/CD
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Show commit author
+        env:
+          PUSH_ACTOR: ${{ github.actor }}
+        run: |
+          git log -1 --format='Commit: %h%nAuthor: %an'
+          printf 'GitHub actor: %s\n' "$PUSH_ACTOR"
+
+      - name: Run unit tests
+        run: node --test test/score-engine.test.cjs
+
+      - name: Build application ZIP
+        run: |
+          mkdir -p dist
+          zip -j dist/balplan.zip index.html styles.css score-engine.js \
+            plan-view.js local-plan-store.js app.js README.md
+          unzip -t dist/balplan.zip
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: balplan
+          path: dist/balplan.zip
+          if-no-files-found: error
+          overwrite: true
+
+  release:
+    name: Publish GitHub Release
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: balplan
+          path: dist
+
+      - name: Publish release with ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: build-${{ github.run_id }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist/balplan.zip --clobber
+          else
+            gh release create "$RELEASE_TAG" dist/balplan.zip \
+              --target "$GITHUB_SHA" \
+              --title "БалПлан — збірка $GITHUB_RUN_NUMBER" \
+              --notes "Автоматична збірка з коміту $GITHUB_SHA."
+          fi
