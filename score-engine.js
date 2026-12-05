@@ -31,9 +31,11 @@ class ScoreEngine {
     });
 
     const target = this.parse(draft.targetText);
+    const hasCompleteMaximums = draft.works.length > 0
+      && !errors.some(({ field }) => field === 'maximum');
     if (target === null) {
       errors.push({ field: 'target', message: 'Введіть ціле число від 0.' });
-    } else if (errors.length === 0 && target > total) {
+    } else if (hasCompleteMaximums && target > total) {
       errors.push({ field: 'target', message: 'Ціль перевищує суму максимумів усіх робіт.' });
     }
     if (errors.length > 0) return { errors };
